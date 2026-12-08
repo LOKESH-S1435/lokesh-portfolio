@@ -1,4 +1,5 @@
 import "./App.css";
+import { CyberLabGallery } from "./lab/CyberLab.jsx";
 
 import profileImage from "./assets/profile.jpg";
 import ccnaCertificate from "./assets/ccna-certificate.jpg";
@@ -277,13 +278,15 @@ function App() {
 
             <h2>
 
-              Cybersecurity Enthusiast
+              Cybersecurity &amp; Network Security
 
               <span>|</span>
 
               <strong>
                 CCNA Certified
               </strong>
+              <span>|</span>
+              IT Infrastructure
 
             </h2>
 
@@ -1190,136 +1193,7 @@ function App() {
           </div>
 
 
-          <div className="projects-grid">
-
-
-            <article className="project-card featured-project">
-
-              <span className="project-number">
-                01
-              </span>
-
-              <small>
-                MONITORING • AUTOMATION
-              </small>
-
-              <h2>
-                Server Monitoring
-              </h2>
-
-              <p>
-
-                A PowerShell-based monitoring solution
-                designed to monitor infrastructure availability,
-                latency and generate automated alerts.
-
-              </p>
-
-
-              <div className="project-tags">
-
-                <span>
-                  PowerShell
-                </span>
-
-                <span>
-                  Monitoring
-                </span>
-
-                <span>
-                  Automation
-                </span>
-
-              </div>
-
-            </article>
-
-
-            <article className="project-card">
-
-              <span className="project-number">
-                02
-              </span>
-
-              <small>
-                NETWORK SECURITY
-              </small>
-
-              <h2>
-                Enterprise Network Simulation
-              </h2>
-
-              <p>
-
-                Cisco Packet Tracer topology involving
-                VLANs, routing, switching and ACL-based
-                traffic control.
-
-              </p>
-
-
-              <div className="project-tags">
-
-                <span>
-                  Cisco
-                </span>
-
-                <span>
-                  VLAN
-                </span>
-
-                <span>
-                  ACL
-                </span>
-
-              </div>
-
-            </article>
-
-
-            <article className="project-card">
-
-              <span className="project-number">
-                03
-              </span>
-
-              <small>
-                NETWORK INFRASTRUCTURE
-              </small>
-
-              <h2>
-                Network Infrastructure Labs
-              </h2>
-
-              <p>
-
-                Hands-on networking labs involving
-                routing, switching, VLANs, DHCP,
-                DNS and troubleshooting.
-
-              </p>
-
-
-              <div className="project-tags">
-
-                <span>
-                  Routing
-                </span>
-
-                <span>
-                  Switching
-                </span>
-
-                <span>
-                  DHCP
-                </span>
-
-              </div>
-
-            </article>
-
-          </div>
-
+          <CyberLabGallery />
         </section>
 
 
