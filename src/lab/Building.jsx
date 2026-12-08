@@ -2,6 +2,9 @@ import { useState } from "react";
 import { Debrief } from "./CyberLab.jsx";
 
 const switches = [{ id: "LAB-SW-01", floor: "Ground floor" }, { id: "LAB-SW-02", floor: "First floor" }];
+const physicalPorts = Array.from({ length: 48 }, (_, index) => index + 1);
+const vlans = { "10": "Management", "20": "Workstations", "30": "Shared devices" };
+const carriesVlan = (number, vlan) => !vlan || number === 48 || (number < 25 ? vlan === "20" : vlan === "30");
 const scenarios = {
   speed: { port: 18, title: "Link speed degraded", signal: "The switch detected a 10 Mbps negotiation on a previously healthy access link.", fix: "Replace patch lead", debrief: "A speed change isolated the problem to the access link. Replace the suspect patch lead, confirm 1 Gbps full duplex, and monitor renegotiation and error counters." },
   loop: { port: 42, title: "STP blocked an access port", signal: "A topology change was followed by an STP blocking event on one access port.", fix: "Remove redundant patch", debrief: "STP blocked the port to break the loop. Remove the redundant path and confirm forwarding after convergence. Use BPDU Guard on appropriate edge ports." },
@@ -11,6 +14,7 @@ const scenarios = {
 export default function Building() {
   const [device, setDevice] = useState(switches[0]);
   const [port, setPort] = useState(1);
+  const [vlan, setVlan] = useState("");
   const [scenarioKey, setScenarioKey] = useState("");
   const [phase, setPhase] = useState("ready");
   const [feedback, setFeedback] = useState("");
@@ -28,10 +32,12 @@ export default function Building() {
 
   const status = portStatus(port);
   const linked = status.endsWith("bps");
+  const visiblePorts = physicalPorts.filter((number) => carriesVlan(number, vlan));
 
   function changeScenario(next) {
     setScenarioKey(next);
     setPort(1);
+    setVlan("");
     setPhase(next ? "open" : "ready");
     setFeedback("");
   }
@@ -61,9 +67,19 @@ export default function Building() {
       <div className="lab-split">
         <section className="lab-panel">
           <h2>{device.id} · 48 physical ports</h2>
+          <div className="lab-controls lab-filters">
+            <label>Filter by VLAN<select value={vlan} onChange={(event) => {
+              const nextVlan = event.target.value;
+              setVlan(nextVlan);
+              if (!carriesVlan(port, nextVlan)) setPort(physicalPorts.find((number) => carriesVlan(number, nextVlan)));
+            }}>
+              <option value="">All VLANs</option>
+              {Object.entries(vlans).map(([id, name]) => <option key={id} value={id}>{id} · {name}</option>)}
+            </select></label>
+          </div>
+          {vlan && <p role="status">{visiblePorts.length} ports carry VLAN {vlan}, including the trunk uplink.</p>}
           <div className="lab-ports">
-            {Array.from({ length: 48 }, (_, index) => {
-              const number = index + 1;
+            {visiblePorts.map((number) => {
               const state = portStatus(number);
               return <button key={number} aria-pressed={port === number} aria-label={`Port ${number}, ${state}`} data-state={state} onClick={() => setPort(number)}>{number}</button>;
             })}

@@ -10,10 +10,13 @@ const devices = [
   { id: "WS-01", role: "Endpoint", x: 80, y: 350, parent: "ACCESS-01" },
 ];
 const unknown = { id: "WS-NEW", role: "Unverified endpoint", x: 285, y: 350, parent: "ACCESS-01" };
+const accessPoint = { id: "AP-01", role: "Authorized access point", x: 435, y: 350, parent: "ACCESS-01" };
+const baseline = "Baseline poll completed. Six devices reachable.";
+const discoveryEvent = "Discovery import added authorized access point AP-01.";
 const upstreamImpact = {
   "FW-01": [],
-  "CORE-01": ["DIST-01", "ACCESS-01", "WS-01", "SRV-01", "WS-NEW"],
-  "DIST-01": ["DIST-01", "ACCESS-01", "WS-01", "WS-NEW"],
+  "CORE-01": ["DIST-01", "ACCESS-01", "WS-01", "SRV-01", "WS-NEW", "AP-01"],
+  "DIST-01": ["ACCESS-01", "WS-01", "WS-NEW", "AP-01"],
 };
 const modes = {
   uplink: { event: "DIST-01 uplink lost carrier. The branch stopped responding.", target: "DIST-01", answer: "Identify failed uplink", repair: "Restore uplink", diagnosis: "CORE-01 can still reach the server. DIST-01 and its downstream devices lost their shared upstream path. Restore the uplink, verify polling recovery, and monitor for link flaps." },
@@ -29,13 +32,14 @@ export default function BatWatch() {
   const [selected, setSelected] = useState("CORE-01");
   const [phase, setPhase] = useState("ready");
   const [feedback, setFeedback] = useState("");
-  const [events, setEvents] = useState(["Baseline poll completed. Six devices reachable."]);
+  const [discovered, setDiscovered] = useState(false);
+  const [events, setEvents] = useState([baseline]);
   const scenario = modes[mode];
   const active = phase === "open" || phase === "identified";
-  const inventory = mode === "unknown" ? [...devices, unknown] : devices;
+  const inventory = [...devices, ...(discovered ? [accessPoint] : []), ...(mode === "unknown" ? [unknown] : [])];
   const device = inventory.find(({ id }) => id === selected) ?? devices[1];
   const offline = active && scenario && ["uplink", "switch", "firewall"].includes(mode)
-    ? [...new Set([scenario.target, ...upstreamImpact[scenario.target]])] : [];
+    ? inventory.filter(({ id }) => id === scenario.target || upstreamImpact[scenario.target].includes(id)).map(({ id }) => id) : [];
   const impaired = active && (mode === "loss" || mode === "latency");
   const latency = impaired && mode === "latency" ? [8, 9, 95, 111, 104] : [8, 9, 8, 10, 9];
   const loss = impaired && mode === "loss" ? [0, 0, 15, 20, 18] : [0, 0, 0, 0, 0];
@@ -47,7 +51,7 @@ export default function BatWatch() {
     setSelected("CORE-01");
     setPhase("open");
     setFeedback("");
-    setEvents(["Baseline poll completed. Six devices reachable.", modes[next].event]);
+    setEvents([baseline, ...(discovered ? [discoveryEvent] : []), modes[next].event]);
   }
 
   function identify() {
@@ -67,10 +71,15 @@ export default function BatWatch() {
         <h2>Campus incident monitoring</h2>
         <p>Start an incident, inspect the affected path, then verify recovery.</p>
         <div className="lab-controls">
+          <button disabled={discovered || active} onClick={() => {
+            setDiscovered(true);
+            setSelected(accessPoint.id);
+            setEvents([...events, discoveryEvent]);
+          }}>Import simulated discovery</button>
           {Object.entries({ uplink: "Fail uplink", switch: "Fail core switch", firewall: "Fail firewall", unknown: "Discover unexpected endpoint", latency: "Increase latency", loss: "Introduce packet loss" })
             .map(([key, label]) => <button key={key} aria-pressed={mode === key} onClick={() => start(key)}>{label}</button>)}
           <button onClick={() => {
-            setMode(""); setPhase("ready"); setSelected("CORE-01"); setFeedback(""); setEvents(["Baseline poll completed. Six devices reachable."]);
+            setMode(""); setPhase("ready"); setSelected("CORE-01"); setFeedback(""); setDiscovered(false); setEvents([baseline]);
           }}>Reset</button>
         </div>
         <div className="lab-stats" aria-live="polite">

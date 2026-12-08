@@ -9,7 +9,7 @@ const Migration = lazy(() => import("./Migration.jsx"));
 
 const projects = [
   {
-    id: "sysmon", title: "SysMon Live Security Monitor", category: "Security operations", status: "Featured investigation",
+    id: "sysmon", title: "SysMon Live Security Monitor", category: "Endpoint security & SOC", status: "Flagship",
     task: "Investigate a suspicious PowerShell alert and support your conclusion with endpoint evidence.",
     problem: "Operators need endpoint visibility and a way to correlate unusual activity.",
     source: "The original Python agent collects endpoint metrics, process snapshots, connection summaries and filesystem changes. A Flask dashboard receives telemetry and streams updates.",
@@ -17,7 +17,7 @@ const projects = [
     stack: "Python · Flask · React simulation", action: "Investigate a Sysmon alert", Demo: Sysmon,
   },
   {
-    id: "bat-watch", title: "BAT-WATCH NMS", category: "Network operations", status: "Featured simulation",
+    id: "bat-watch", title: "BAT-WATCH NMS", category: "Network security visibility", status: "Flagship",
     task: "Trace a campus outage to its source or investigate an unexpected endpoint.",
     problem: "Device outages are easier to diagnose when polling results and network relationships can be correlated.",
     source: "The original FastAPI application implements device inventory, polling, discovery imports, topology and a WebSocket ping feed.",
@@ -25,7 +25,7 @@ const projects = [
     stack: "FastAPI · SQLAlchemy · WebSocket · React simulation", Demo: BatWatch,
   },
   {
-    id: "building-nms", title: "Building NMS", category: "Network infrastructure", status: "Featured simulation",
+    id: "building-nms", title: "Building NMS", category: "Infrastructure monitoring", status: "Featured project",
     task: "Inspect a 48-port switch and diagnose a degraded link or an STP event.",
     problem: "Operators need to distinguish physical ports from logical interfaces and identify the scope of an incident.",
     source: "The original FastAPI dashboard groups devices by floor, classifies interfaces and resolves device outage incidents when polling detects recovery.",
@@ -41,8 +41,8 @@ const projects = [
     stack: "React · TypeScript · FastAPI · PostgreSQL · Redis · Docker · Nginx", action: "Explore architecture", Demo: Architecture,
   },
   {
-    id: "secure-migration", title: "Secure Project Migration", category: "Secure engineering", status: "Technical case study",
-    task: "Sanitize a sample backup and detect a file integrity mismatch.",
+    id: "secure-migration", title: "Secure Project Migration & Digital Asset Recovery", category: "Data security & integrity", status: "Technical case study",
+    task: "Audit and sanitize sample files, then detect a file integrity mismatch and verify recovery.",
     problem: "A project migration needs to protect credentials and preserve recoverable copies.",
     source: "The case study follows a documented audit, backup, repository migration and SHA-256 verification workflow. Handover readiness was still in progress.",
     extension: "The browser exercise uses mock files and real SHA-256 hashing.",
@@ -63,12 +63,12 @@ export function CyberLabGallery() {
   return (
     <div className="lab lab-gallery">
       <header>
-        <h2>Cyber Lab</h2>
+        <h2>Interactive Cyber Lab</h2>
         <p>Work through security and network incidents using synthetic data in your browser.</p>
       </header>
       <div className="lab-projects">
         {projects.map((project) => (
-          <article className="lab-card" key={project.id}>
+          <article className="lab-card" data-flagship={project.status === "Flagship" ? "" : undefined} key={project.id}>
             <small>{project.category} · {project.status}</small>
             <h3>{project.title}</h3>
             <p>{project.task}</p>

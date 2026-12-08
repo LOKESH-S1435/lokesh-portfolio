@@ -1,17 +1,20 @@
 import { useRef, useState } from "react";
 import { Debrief } from "./CyberLab.jsx";
 
-const clean = "project=training-lab\napi_token=REDACTED\n";
-const modified = clean + "mode=modified\n";
+const sampleConfig = "project=training-lab\napi_token=FAKE_LAB_VALUE\n";
+const sampleFiles = [
+  { path: "settings.txt", content: sampleConfig },
+  { path: "archive/settings-copy.txt", content: sampleConfig },
+  { path: "README.txt", content: "Synthetic training project\n" },
+];
+const fakeSecret = /^api_token=FAKE_[A-Z_]+$/m;
 const workflow = [
-  ["Discover", "A synthetic project folder contains settings.txt and an identical copy."],
-  ["Audit", "The two files match. The training credential is the field named api_token."],
-  ["Test", "An isolated working copy is used to keep the source intact."],
-  ["Back up", "A simulated private backup retains the pre-migration working copy."],
-  ["Sanitize", "The publication copy replaces the sample credential with a redaction."],
-  ["Migrate", "The sanitized publication copy is staged for a simulated private repository."],
-  ["Verify", "Compare a fresh SHA-256 digest with the trusted digest for the sanitized file."],
-  ["Restore", "Use a verified copy for a restore test and track outstanding dependencies."],
+  { action: "Discover sample files", result: "Discovered the synthetic project inventory." },
+  { action: "Scan for duplicates and fake secrets", result: "Compared file contents and inspected sample configuration fields." },
+  { action: "Prepare working copies", result: "Isolated the files for a test migration." },
+  { action: "Create backup", result: "Retained a snapshot of the original sample inventory." },
+  { action: "Sanitize working copies", result: "Redacted fake credentials in the migration copies." },
+  { action: "Stage simulated migration", result: "Copied the sanitized configuration into a simulated private repository." },
 ];
 
 async function sha256(value) {
@@ -21,10 +24,16 @@ async function sha256(value) {
 
 export default function Migration() {
   const [step, setStep] = useState(0);
-  const [tampered, setTampered] = useState(false);
+  const [files, setFiles] = useState([]);
+  const [working, setWorking] = useState([]);
+  const [backup, setBackup] = useState([]);
+  const [staged, setStaged] = useState(null);
+  const [restored, setRestored] = useState(false);
   const [check, setCheck] = useState(null);
   const [checking, setChecking] = useState(false);
   const request = useRef(0);
+  const clean = working.find(({ path }) => path === "settings.txt")?.content;
+  const tampered = staged !== null && staged !== clean;
 
   function clearCheck() {
     request.current += 1;
@@ -36,13 +45,41 @@ export default function Migration() {
     const version = ++request.current;
     setChecking(true);
     try {
-      const [expected, actual] = await Promise.all([sha256(clean), sha256(tampered ? modified : clean)]);
+      const [expected, actual] = await Promise.all([sha256(clean), sha256(staged)]);
       if (version === request.current) setCheck({ expected, actual });
     } catch {
       if (version === request.current) setCheck({ error: "SHA-256 verification requires HTTPS or localhost in this browser." });
     } finally {
       if (version === request.current) setChecking(false);
     }
+  }
+
+  function advance() {
+    switch (step) {
+      case 0: setFiles(sampleFiles); break;
+      case 2: setWorking(files.map((file) => ({ ...file }))); break;
+      case 3: setBackup(working.map((file) => ({ ...file }))); break;
+      case 4: setWorking(working.map((file) => ({ ...file, content: file.content.replace(fakeSecret, "api_token=REDACTED") }))); break;
+      case 5: setStaged(clean); break;
+    }
+    setStep(step + 1);
+  }
+
+  function reset() {
+    setStep(0);
+    setFiles([]);
+    setWorking([]);
+    setBackup([]);
+    setStaged(null);
+    setRestored(false);
+    clearCheck();
+  }
+
+  function updateStaged() {
+    const original = backup.find(({ path }) => path === "settings.txt").content;
+    setStaged(tampered ? original.replace(fakeSecret, "api_token=REDACTED") : staged + "mode=modified\n");
+    setRestored(false);
+    clearCheck();
   }
 
   return (
@@ -61,27 +98,37 @@ export default function Migration() {
         <section className="lab-panel">
           <small className="lab-caption">Simulation extension · Sample migration workflow</small>
           <h2>Migration workflow</h2>
-          <ol className="lab-log">
-            {workflow.slice(0, step + 1).map(([name, description]) => <li key={name}><strong>{name}</strong> · {description}</li>)}
-          </ol>
+          {step > 0 && <ol className="lab-log">
+            {workflow.slice(0, step).map(({ action, result }) => <li key={action}>{result}</li>)}
+          </ol>}
           <div className="lab-controls">
-            <button className="lab-action" disabled={step >= 6} onClick={() => setStep(step + 1)}>
-              {step < 6 ? workflow[step + 1][0] + " sample files" : "Workflow prepared"}
-            </button>
-            <button onClick={() => { setStep(0); setTampered(false); clearCheck(); }}>Reset</button>
+            {workflow[step] && <button className="lab-action" onClick={advance}>{workflow[step].action}</button>}
+            <button onClick={reset}>Reset</button>
           </div>
+          {files.length > 0 && <>
+            <h3>Sample inventory</h3>
+            <ul className="lab-log">
+              {files.map(({ path, content }, index) => {
+                const duplicate = files.slice(0, index).find((file) => file.content === content);
+                return <li key={path}><code>{path}</code>{step >= 2 && <>
+                  {duplicate && <> · Duplicate of <code>{duplicate.path}</code></>}
+                  {fakeSecret.test(content) && " · Fake secret detected"}
+                </>}</li>;
+              })}
+            </ul>
+          </>}
+          {backup.length > 0 && <p role="status">Backup snapshot saved · {backup.length} sample files</p>}
         </section>
         <section className="lab-panel">
           <h2>File integrity check</h2>
           <p>Review the sample configuration and verify the publication copy after sanitization.</p>
-          <pre>{step < 4 ? clean.replace("REDACTED", "FAKE_LAB_VALUE") : tampered ? modified : clean}</pre>
+          {files.length > 0 && <pre>{staged ?? clean ?? files[0].content}</pre>}
           <div className="lab-controls">
-            <button disabled={step < 6} onClick={() => {
-              setTampered(!tampered); setStep(6); clearCheck();
-            }}>{tampered ? "Restore trusted sample" : "Simulate tampering"}</button>
-            <button className="lab-action" disabled={step < 6 || checking} onClick={verify}>{checking ? "Verifying…" : "Verify SHA-256"}</button>
-            <button disabled={!check?.expected || check.expected !== check.actual || step === 7} onClick={() => setStep(7)}>Record restore readiness</button>
+            <button disabled={staged === null} onClick={updateStaged}>{tampered ? "Restore from backup" : "Simulate tampering"}</button>
+            <button className="lab-action" disabled={staged === null || checking} onClick={verify}>{checking ? "Verifying…" : "Verify SHA-256"}</button>
+            <button disabled={!check?.expected || check.expected !== check.actual || restored} onClick={() => setRestored(true)}>Record restore readiness</button>
           </div>
+          {restored && <p role="status">Restore readiness recorded for the verified sample.</p>}
           {check && <div role="status">
             {check.error ? <p>{check.error}</p> : <>
               <h3>{check.expected === check.actual ? "Hashes match" : "Integrity mismatch"}</h3>
