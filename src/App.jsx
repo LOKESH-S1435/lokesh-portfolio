@@ -1,4 +1,5 @@
 import "./App.css";
+import { CyberLabGallery } from "./lab/CyberLab.jsx";
 
 import profileImage from "./assets/profile.jpg";
 import ccnaCertificate from "./assets/ccna-certificate.jpg";
@@ -6,6 +7,9 @@ import operatingSystemsCertificate from "./assets/operating-systems-basics.jpg";
 import networkingDevicesCertificate from "./assets/networking-devices.jpg";
 import networkingBasicsCertificate from "./assets/networking-basics.jpg";
 
+const linkedInUrl = "https://www.linkedin.com/in/lokesh-shankar/";
+const gitHubUrl = "https://github.com/LOKESH-S1435";
+const email = "lokeshshankar2004@gmail.com";
 
 function App() {
 
@@ -145,7 +149,8 @@ function App() {
           <div className="social-links">
 
             <a
-              href="https://www.linkedin.com/"
+              href={linkedInUrl}
+              aria-label="LinkedIn profile"
               target="_blank"
               rel="noreferrer"
             >
@@ -154,7 +159,8 @@ function App() {
 
 
             <a
-              href="https://github.com/"
+              href={gitHubUrl}
+              aria-label="GitHub profile"
               target="_blank"
               rel="noreferrer"
             >
@@ -163,7 +169,8 @@ function App() {
 
 
             <a
-              href="mailto:your-email@example.com"
+              href={`mailto:${email}`}
+              aria-label="Email Lokesh"
             >
               @
             </a>
@@ -277,13 +284,15 @@ function App() {
 
             <h2>
 
-              Cybersecurity Enthusiast
+              Cybersecurity &amp; Network Security
 
               <span>|</span>
 
               <strong>
                 CCNA Certified
               </strong>
+              <span>|</span>
+              IT Infrastructure
 
             </h2>
 
@@ -305,7 +314,7 @@ function App() {
                 className="primary-button"
               >
 
-                Explore My Work
+                Explore the Cyber Lab
 
                 <span>
                   →
@@ -329,12 +338,12 @@ function App() {
             <div className="hero-social">
 
               <a
-                href="https://www.linkedin.com/"
+                href={linkedInUrl}
                 target="_blank"
                 rel="noreferrer"
               >
 
-                <span>
+                <span aria-hidden="true">
                   in
                 </span>
 
@@ -344,12 +353,12 @@ function App() {
 
 
               <a
-                href="https://github.com/"
+                href={gitHubUrl}
                 target="_blank"
                 rel="noreferrer"
               >
 
-                <span>
+                <span aria-hidden="true">
                   ◉
                 </span>
 
@@ -359,10 +368,10 @@ function App() {
 
 
               <a
-                href="mailto:your-email@example.com"
+                href={`mailto:${email}`}
               >
 
-                <span>
+                <span aria-hidden="true">
                   ✉
                 </span>
 
@@ -1190,136 +1199,7 @@ function App() {
           </div>
 
 
-          <div className="projects-grid">
-
-
-            <article className="project-card featured-project">
-
-              <span className="project-number">
-                01
-              </span>
-
-              <small>
-                MONITORING • AUTOMATION
-              </small>
-
-              <h2>
-                Server Monitoring
-              </h2>
-
-              <p>
-
-                A PowerShell-based monitoring solution
-                designed to monitor infrastructure availability,
-                latency and generate automated alerts.
-
-              </p>
-
-
-              <div className="project-tags">
-
-                <span>
-                  PowerShell
-                </span>
-
-                <span>
-                  Monitoring
-                </span>
-
-                <span>
-                  Automation
-                </span>
-
-              </div>
-
-            </article>
-
-
-            <article className="project-card">
-
-              <span className="project-number">
-                02
-              </span>
-
-              <small>
-                NETWORK SECURITY
-              </small>
-
-              <h2>
-                Enterprise Network Simulation
-              </h2>
-
-              <p>
-
-                Cisco Packet Tracer topology involving
-                VLANs, routing, switching and ACL-based
-                traffic control.
-
-              </p>
-
-
-              <div className="project-tags">
-
-                <span>
-                  Cisco
-                </span>
-
-                <span>
-                  VLAN
-                </span>
-
-                <span>
-                  ACL
-                </span>
-
-              </div>
-
-            </article>
-
-
-            <article className="project-card">
-
-              <span className="project-number">
-                03
-              </span>
-
-              <small>
-                NETWORK INFRASTRUCTURE
-              </small>
-
-              <h2>
-                Network Infrastructure Labs
-              </h2>
-
-              <p>
-
-                Hands-on networking labs involving
-                routing, switching, VLANs, DHCP,
-                DNS and troubleshooting.
-
-              </p>
-
-
-              <div className="project-tags">
-
-                <span>
-                  Routing
-                </span>
-
-                <span>
-                  Switching
-                </span>
-
-                <span>
-                  DHCP
-                </span>
-
-              </div>
-
-            </article>
-
-          </div>
-
+          <CyberLabGallery />
         </section>
 
 
@@ -1642,7 +1522,7 @@ function App() {
       {/* EMAIL */}
 
       <a
-        href="mailto: lokeshshankar2004@gmail.com"
+        href={`mailto:${email}`}
         className="contact-detail"
       >
 
@@ -1657,7 +1537,7 @@ function App() {
           </span>
 
           <strong>
-             lokeshshankar2004@gmail.com
+            {email}
           </strong>
 
         </div>
@@ -1694,7 +1574,7 @@ function App() {
       <div className="contact-actions">
 
         <a
-          href="mailto:lokeshshankar2004@gmail.com"
+          href={`mailto:${email}`}
           className="primary-button"
         >
 
