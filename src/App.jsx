@@ -7,6 +7,9 @@ import operatingSystemsCertificate from "./assets/operating-systems-basics.jpg";
 import networkingDevicesCertificate from "./assets/networking-devices.jpg";
 import networkingBasicsCertificate from "./assets/networking-basics.jpg";
 
+const linkedInUrl = "https://www.linkedin.com/in/lokesh-shankar/";
+const gitHubUrl = "https://github.com/LOKESH-S1435";
+const email = "lokeshshankar2004@gmail.com";
 
 function App() {
 
@@ -146,7 +149,8 @@ function App() {
           <div className="social-links">
 
             <a
-              href="https://www.linkedin.com/"
+              href={linkedInUrl}
+              aria-label="LinkedIn profile"
               target="_blank"
               rel="noreferrer"
             >
@@ -155,7 +159,8 @@ function App() {
 
 
             <a
-              href="https://github.com/"
+              href={gitHubUrl}
+              aria-label="GitHub profile"
               target="_blank"
               rel="noreferrer"
             >
@@ -164,7 +169,8 @@ function App() {
 
 
             <a
-              href="mailto:your-email@example.com"
+              href={`mailto:${email}`}
+              aria-label="Email Lokesh"
             >
               @
             </a>
@@ -308,7 +314,7 @@ function App() {
                 className="primary-button"
               >
 
-                Explore My Work
+                Explore the Cyber Lab
 
                 <span>
                   →
@@ -332,12 +338,12 @@ function App() {
             <div className="hero-social">
 
               <a
-                href="https://www.linkedin.com/"
+                href={linkedInUrl}
                 target="_blank"
                 rel="noreferrer"
               >
 
-                <span>
+                <span aria-hidden="true">
                   in
                 </span>
 
@@ -347,12 +353,12 @@ function App() {
 
 
               <a
-                href="https://github.com/"
+                href={gitHubUrl}
                 target="_blank"
                 rel="noreferrer"
               >
 
-                <span>
+                <span aria-hidden="true">
                   ◉
                 </span>
 
@@ -362,10 +368,10 @@ function App() {
 
 
               <a
-                href="mailto:your-email@example.com"
+                href={`mailto:${email}`}
               >
 
-                <span>
+                <span aria-hidden="true">
                   ✉
                 </span>
 
@@ -1516,7 +1522,7 @@ function App() {
       {/* EMAIL */}
 
       <a
-        href="mailto: lokeshshankar2004@gmail.com"
+        href={`mailto:${email}`}
         className="contact-detail"
       >
 
@@ -1531,7 +1537,7 @@ function App() {
           </span>
 
           <strong>
-             lokeshshankar2004@gmail.com
+            {email}
           </strong>
 
         </div>
@@ -1568,7 +1574,7 @@ function App() {
       <div className="contact-actions">
 
         <a
-          href="mailto:lokeshshankar2004@gmail.com"
+          href={`mailto:${email}`}
           className="primary-button"
         >
 

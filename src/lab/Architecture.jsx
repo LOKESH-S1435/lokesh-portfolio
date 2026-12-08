@@ -2,7 +2,7 @@ import { useState } from "react";
 
 const vendors = {
   Cisco: { model: "Campus access switch", status: "Cisco adapter builds on generic SNMP and includes additional platform operations." },
-  Aruba: { model: "Distribution switch", status: "Aruba adapter extends generic SNMP collection." },
+  Aruba: { model: "Distribution switch", status: "Aruba devices use the generic SNMP adapter directly. The Aruba-specific adapter is a placeholder." },
   SonicWall: { model: "Edge firewall", status: "SonicWall adapter is a placeholder in the reviewed source. This record is demonstration-only." },
   "Generic SNMP": { model: "Managed switch", status: "Generic SNMP adapter reads standard system and interface data when the device exposes it." },
 };
